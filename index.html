@@ -1,0 +1,689 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>B1_M2_002 — Présentation de la Gestion de la Paie</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root{
+      --bleu-nuit:#0F172A; --bleu-fonce:#111827; --bleu:#3b82f6; --cyan:#06b6d4; --vert:#22c55e; --orange:#f59e0b; --rose:#ec4899; --rouge:#ef4444; --pale:#E2E8F0;
+    }
+    body{font-family:'Inter',sans-serif; background:linear-gradient(180deg,var(--bleu-nuit),#0b1226); color:var(--pale)}
+    .card{background:rgba(17,24,39,.8); border:1px solid #1f2937; border-radius:1.25rem; backdrop-filter: blur(6px)}
+    .hdr{cursor:pointer; padding:1.25rem; display:flex; align-items:center; justify-content:space-between; border-radius:1.25rem}
+    .hdr:hover{background:#0f172a}
+    .cnt{max-height:0; overflow:hidden; transition:max-height .5s ease, padding .5s ease; padding:0 1.25rem}
+    .cnt.open{padding-bottom:1.25rem}
+    .icon{transition:transform .3s ease}
+    .icon.open{transform:rotate(180deg)}
+    .tab{display:inline-block; padding:.5rem 1rem; border-radius:9999px; font-weight:600; cursor:pointer; border:1px solid #1f2937; background:#111827; color:#cbd5e1; transition: all .2s ease;}
+    .tab.active{color:white; border-color:currentColor}
+    .panel{display:none; animation:fade .3s ease}
+    .panel.active{display:block}
+    @keyframes fade{from{opacity:0} to{opacity:1}}
+    .box{background:#0b1226; border-left:4px solid var(--bleu); border-radius:.75rem; padding:1rem}
+    .grid-col{display:grid; grid-template-columns:repeat(1,minmax(0,1fr)); gap:1rem}
+    @media (min-width:768px){.grid-col{grid-template-columns:repeat(2,minmax(0,1fr))}}
+    .pill{padding:.25rem .75rem; border-radius:.5rem; border:1px dashed #334155; font-size:.8rem; color:#cbd5e1}
+    .q{background:#0b1226; border:1px solid #334155; border-radius:.75rem; padding:1.25rem; margin:1rem 0}
+    .btn{padding:.6rem 1.25rem; color:#0b1226; font-weight:800; border-radius:.75rem; transition: all .2s ease;}
+    .btn:hover{transform: translateY(-2px); box-shadow: 0 4px 10px rgba(0,0,0,0.2);}
+    .btn-blue{background:var(--bleu)}
+    .btn-vert{background:var(--vert)}
+    .btn-orange{background:var(--orange)}
+    .btn-rose{background:var(--rose)}
+    .btn-ghost{background:#111827; color:#cbd5e1; border:1px solid #1f2937}
+    .ok{display:none; margin-top:.75rem; padding:.75rem 1rem; border-radius:.5rem; font-weight:700}
+    .ok.good{display:block; background-color:#16a34a22; color:#22c55e}
+    .ok.bad{display:block; background-color:#ef444422; color:#ef4444}
+    .tarea, select.tarea{width:100%; min-height:120px; background:#0f172a; border:1px solid #1f2937; border-radius:.75rem; padding:.75rem; color:#e5e7eb; transition: all .2s ease;}
+    .tarea:focus, select.tarea:focus{border-color: var(--bleu); outline:none; box-shadow: 0 0 0 2px rgba(59, 130, 246, 0.4);}
+    .tbl{width:100%; border-collapse:separate; border-spacing:0; overflow:hidden; border-radius:.75rem; border:1px solid #1f2937}
+    .tbl th,.tbl td{padding:.75rem 1rem; border-bottom:1px solid #1f2937}
+    .tbl tr:last-child td {border-bottom: none;}
+    .tbl th{background:#0b1226; text-align:left; color:#e2e8f0; font-weight: 600;}
+    .hint{font-size:.85rem; color:#94a3b8}
+    .badge{display:inline-block; padding:.2rem .5rem; border-radius:.5rem; border:1px solid #334155; font-size:.75rem; color:#cbd5e1}
+    .updated{color:var(--rouge); font-weight:700; font-style: italic;}
+  </style>
+</head>
+<body class="antialiased">
+  <div class="max-w-6xl mx-auto p-4 md:p-8">
+
+    <header class="text-center mb-10">
+      <h1 class="text-3xl md:text-5xl font-extrabold text-white">B1_M2_002 — Présentation de la Gestion de la Paie</h1>
+      <p class="text-slate-400 mt-3 text-lg">Parcours complet et interactif pour comprendre l'écosystème paie, ses missions et ses livrables — de A à Z.</p>
+      <div class="mt-4 flex items-center gap-2 justify-center text-sm text-slate-400">
+        <span class="pill">⏱️ 120–150 min</span>
+        <span class="pill">🎯 Débutant → Opérationnel</span>
+        <span class="pill">🇫🇷 Contexte : paie en France (général)</span>
+      </div>
+    </header>
+
+    <!-- 1. Panorama de la paie -->
+    <section class="card">
+      <div class="hdr" onclick="toggle(this)">
+        <div class="flex items-center gap-3"><span class="text-2xl">🌐</span><h2 class="text-xl font-semibold text-cyan-400">1) Panorama : finalités, périmètres, acteurs</h2></div>
+        <svg class="icon w-6 h-6 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/></svg>
+      </div>
+      <div class="cnt">
+        <div class="pt-4">
+          <div class="tab active" style="background:var(--cyan); border-color:var(--cyan)" onclick="showTab(event,'pano-buts')">Pourquoi la paie ?</div>
+          <div class="tab" onclick="showTab(event,'pano-ou')">Où se situe la paie ?</div>
+          <div class="tab" onclick="showTab(event,'pano-roles')">Rôles & livrables</div>
+
+          <div id="pano-buts" class="panel active mt-4">
+            <div class="grid-col">
+              <div class="box border-l-cyan-400">
+                <h3 class="font-bold text-cyan-300">Finalités</h3>
+                <ul class="list-disc list-inside text-slate-300 space-y-1 mt-2">
+                  <li>Verser une rémunération <strong>exacte, ponctuelle, conforme</strong>.</li>
+                  <li>Assurer la <strong>conformité</strong> (droit du travail, protection sociale, conventions, accords).</li>
+                  <li><strong>Déclarer et payer</strong> les cotisations et contributions sociales.</li>
+                </ul>
+              </div>
+              <div class="box border-l-cyan-400">
+                <h3 class="font-bold text-cyan-300">Indicateurs clés</h3>
+                <ul class="list-disc list-inside text-slate-300 space-y-1 mt-2">
+                  <li>Taux d’erreurs bulletin (&lt; 0,5%)</li>
+                  <li>Respect des échéances (paie, DSN, télépaiements)</li>
+                  <li>Taux de pièces justificatives manquantes (= 0)</li>
+                </ul>
+              </div>
+            </div>
+          </div>
+
+          <div id="pano-ou" class="panel mt-4">
+            <div class="grid-col">
+              <div class="box border-l-blue-400"><h3 class="font-bold text-blue-300">En entreprise</h3>
+                <ul class="list-disc list-inside text-slate-300 space-y-1 mt-2">
+                  <li>Service paie (traitement technique et conformité)</li>
+                  <li>Service du personnel (administratif & relations salariés)</li>
+                  <li>Direction RH (vision prospective, politique sociale)</li>
+                </ul>
+              </div>
+              <div class="box border-l-blue-400"><h3 class="font-bold text-blue-300">En cabinet (pôle social)</h3>
+                <ul class="list-disc list-inside text-slate-300 space-y-1 mt-2">
+                  <li>Externalisation : sécuriser, mutualiser, suivre l’actualité sociale</li>
+                  <li>Multiplicité de conventions collectives, <span class="badge">conseil</span> client</li>
+                  <li>Flux mensuel client → pôle social → bulletins → DSN</li>
+                </ul>
+              </div>
+            </div>
+          </div>
+
+          <div id="pano-roles" class="panel mt-4">
+            <table class="tbl text-sm">
+              <thead><tr><th>Rôle</th><th>Responsabilités</th><th>Livrables</th></tr></thead>
+              <tbody>
+                <tr><td>Gestionnaire de paie</td><td>Collecte, calcul, contrôle, DSN</td><td>Bulletins, états de charges, fichiers bancaires</td></tr>
+                <tr><td>Manager</td><td>Valide variables, suit absences</td><td>Feuilles de temps, validations</td></tr>
+                <tr><td>RH</td><td>Contrats, mouvements, politique</td><td>Contrats, avenants, procédures</td></tr>
+                <tr><td>Comptabilité</td><td>Enregistre les écritures</td><td>OD de paie, reporting masse salariale</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. Organisation de la paie en entreprise -->
+    <section class="card mt-6">
+      <div class="hdr" onclick="toggle(this)">
+        <div class="flex items-center gap-3"><span class="text-2xl">🏢</span><h2 class="text-xl font-semibold text-blue-400">2) Organisation en entreprise : comparatif des modèles</h2></div>
+        <svg class="icon w-6 h-6 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/></svg>
+      </div>
+      <div class="cnt">
+        <div class="pt-4">
+          <div class="tab active" style="background:var(--bleu); border-color:var(--bleu)" onclick="showTab(event,'org-paie')">Service paie</div>
+          <div class="tab" onclick="showTab(event,'org-personnel')">Service du personnel</div>
+          <div class="tab" onclick="showTab(event,'org-drh')">Direction RH</div>
+          <div class="tab" onclick="showTab(event,'org-externe')">Externalisation</div>
+
+          <div id="org-paie" class="panel active mt-4">
+            <ul class="list-disc list-inside text-slate-300 space-y-1">
+              <li>Focalisé sur la <strong>production</strong> (contrats, bulletins, déclarations).</li>
+              <li>Tâches <strong>planifiables</strong>, équipe restreinte, rattachement comptable fréquent.</li>
+              <li><span class="hint">Convient aux petites structures mais montre vite ses limites (relationnel, conseil).</span></li>
+            </ul>
+          </div>
+          <div id="org-personnel" class="panel mt-4">
+            <ul class="list-disc list-inside text-slate-300 space-y-1">
+              <li>Périmètre élargi : paie + <strong>relations salariés</strong> (administratif RH).</li>
+              <li>Objectif double : conformité sociale + outil d’aide à la décision.</li>
+              <li>Souvent rattaché à la direction administrative/financière.</li>
+            </ul>
+          </div>
+          <div id="org-drh" class="panel mt-4">
+            <ul class="list-disc list-inside text-slate-300 space-y-1">
+              <li>Vision <strong>prospective</strong> (GPEC, rémunération, formation, H&S).</li>
+              <li>Service paie sous direction RH ou dissocié.</li>
+              <li>Interface directe avec la direction générale.</li>
+            </ul>
+          </div>
+          <div id="org-externe" class="panel mt-4">
+            <div class="grid-col">
+              <div class="box border-l-rose-400"><h3 class="font-bold text-rose-300">Pourquoi externaliser ?</h3>
+                <ul class="list-disc list-inside text-slate-300 space-y-1 mt-2">
+                  <li>Suivi continu de l’actualité sociale, sécurisation.</li>
+                  <li>Accès à des spécialistes multi-conventions.</li>
+                  <li>Mutualisation outils/compétences → efficacité/coûts.</li>
+                </ul>
+              </div>
+              <div class="box border-l-rose-400"><h3 class="font-bold text-rose-300">Points d’attention</h3>
+                <ul class="list-disc list-inside text-slate-300 space-y-1 mt-2">
+                  <li>Qualité des données transmises (variables, délais).</li>
+                  <li>Clarté contractuelle : périmètre, délais, responsabilités.</li>
+                  <li>Confidentialité & RGPD, sécurité des échanges.</li>
+                </ul>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. Missions & compétences -->
+    <section class="card mt-6">
+      <div class="hdr" onclick="toggle(this)">
+        <div class="flex items-center gap-3"><span class="text-2xl">🧭</span><h2 class="text-xl font-semibold text-emerald-400">3) Missions cœur & compétences incontournables</h2></div>
+        <svg class="icon w-6 h-6 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/></svg>
+      </div>
+      <div class="cnt">
+        <div class="pt-4 grid-col">
+          <div class="box border-l-emerald-400">
+            <h3 class="font-bold text-emerald-300">Missions récurrentes</h3>
+            <ul class="list-disc list-inside text-slate-300 space-y-1 mt-2">
+              <li>Collecte et pointage des variables (heures, absences, primes).</li>
+              <li>Élaboration et contrôle des bulletins de paie.</li>
+              <li>Établissement des DSN et télépaiements.</li>
+              <li>Reporting (coûts salariaux, OD de paie, provisions).</li>
+              <li>Information des salariés (droits, procédures, retraite).</li>
+            </ul>
+          </div>
+          <div class="box border-l-emerald-400">
+            <h3 class="font-bold text-emerald-300">Savoir-faire & savoir-être</h3>
+            <ul class="list-disc list-inside text-slate-300 space-y-1 mt-2">
+              <li>Rigueur, organisation, respect des échéances.</li>
+              <li>Confidentialité, pédagogie, esprit de service.</li>
+              <li>Adaptabilité : législation évolutive, multi-conventions.</li>
+              <li>Maîtrise d’un logiciel de paie et de son paramétrage.</li>
+            </ul>
+          </div>
+        </div>
+        <div class="mt-4">
+          <div class="tab active" style="background:var(--vert); border-color:var(--vert)" onclick="showTab(event,'atelier-missions')">Atelier : cartographier vos missions</div>
+          <div class="tab" onclick="showTab(event,'atelier-livrables')">Atelier : livrables & preuves</div>
+
+          <div id="atelier-missions" class="panel active mt-4">
+            <textarea id="t-missions" class="tarea" placeholder="Ex. Collecte variables → Contrôle justificatifs → Calcul bulletins → DSN → OD de paie → Reporting"></textarea>
+            <div class="flex gap-2 mt-2">
+              <button class="btn btn-vert" onclick="insertMissions()">Voir un exemple</button>
+              <button class="btn btn-ghost" onclick="clearArea('t-missions')">Effacer</button>
+            </div>
+            <div id="fb-missions" class="ok"></div>
+          </div>
+
+          <div id="atelier-livrables" class="panel mt-4">
+            <textarea id="t-livrables" class="tarea" placeholder="Listez les livrables et preuves (bulletins, états de charges, fichiers SEPA, journaux de paie, accusés DSN, etc.)"></textarea>
+            <div class="flex gap-2 mt-2">
+              <button class="btn btn-vert" onclick="insertLivrables()">Voir un exemple</button>
+              <button class="btn btn-ghost" onclick="clearArea('t-livrables')">Effacer</button>
+            </div>
+            <div id="fb-livrables" class="ok"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. Interfaces clés -->
+    <section class="card mt-6">
+      <div class="hdr" onclick="toggle(this)">
+        <div class="flex items-center gap-3"><span class="text-2xl">🔗</span><h2 class="text-xl font-semibold text-orange-400">4) Interfaces & responsabilités croisées</h2></div>
+        <svg class="icon w-6 h-6 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/></svg>
+      </div>
+      <div class="cnt">
+        <div class="pt-4">
+          <table class="tbl text-sm">
+            <thead><tr><th>Interface</th><th>Vous fournissez</th><th>Vous recevez</th><th>Fréquence</th></tr></thead>
+            <tbody>
+              <tr><td>Comptabilité</td><td>OD de paie, charges par compte/centre</td><td>Plan comptable, règles d’imputation</td><td>Mensuel</td></tr>
+              <tr><td>RH</td><td>Bulletins, indicateurs sociaux</td><td>Contrats, avenants, mouvements</td><td>Continu</td></tr>
+              <tr><td>Managers</td><td>Guides et calendriers</td><td>Variables validées (heures, primes)</td><td>Mensuel</td></tr>
+              <tr><td>Direction</td><td>Reporting masse salariale</td><td>Politique rémunération, arbitrages</td><td>Trimestriel</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- 5. Statuts & éligibilité bulletin -->
+    <section class="card mt-6">
+      <div class="hdr" onclick="toggle(this)">
+        <div class="flex items-center gap-3"><span class="text-2xl">🧑‍⚖️</span><h2 class="text-xl font-semibold text-blue-300">5) Qui reçoit un bulletin ? Statuts & dirigeants</h2></div>
+        <svg class="icon w-6 h-6 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/></svg>
+      </div>
+      <div class="cnt">
+        <div class="pt-4 grid-col">
+          <div class="box">
+            <h3 class="font-bold text-blue-300">Salarié vs indépendant</h3>
+            <p class="text-sm">Trois éléments cumulatifs caractérisent le salariat : <strong>travail réel</strong>, <strong>rémunération</strong>, <strong>lien de subordination</strong>.</p>
+            <p class="hint mt-2">En cas de doute sur un intervenant externe, demander une preuve d’immatriculation (RCS/RM).</p>
+          </div>
+          <div class="box">
+            <h3 class="font-bold text-blue-300">Dirigeants (aperçu)</h3>
+            <ul class="list-disc list-inside text-slate-300 space-y-1 mt-2 text-sm">
+              <li><strong>Assimilés salariés</strong> : président SAS/SASU, dirigeants SA, gérant minoritaire/égalitaire SARL… → bulletin sans assurance chômage par défaut.</li>
+              <li><strong>Non-salariés</strong> : gérant majoritaire SARL, entrepreneur individuel… → pas de bulletin, régime travailleurs indépendants.</li>
+              <li><span class="hint">Cumul mandat/contrat possible sous conditions (vrai lien de subordination).</span></li>
+            </ul>
+          </div>
+        </div>
+        <div class="mt-4">
+          <div class="tab active" style="background:var(--bleu); border-color:var(--bleu)" onclick="showTab(event,'wizard')">Assistant d’orientation (statut)</div>
+          <div class="tab" onclick="showTab(event,'cadres')">Cadres vs non-cadres</div>
+
+          <div id="wizard" class="panel active mt-4">
+            <div class="q">
+              <p class="font-semibold">Assistant d’orientation — répondez :</p>
+              <div class="grid md:grid-cols-3 gap-3 mt-3">
+                <div>
+                  <label class="text-sm">Un lien de subordination existe ?</label>
+                  <select id="w-sub" class="tarea mt-1" style="min-height:unset; padding: .5rem .75rem;"><option value="">—</option><option>Oui</option><option>Non</option></select>
+                </div>
+                <div>
+                  <label class="text-sm">Structure & fonction</label>
+                  <select id="w-struct" class="tarea mt-1" style="min-height:unset; padding: .5rem .75rem;">
+                    <option value="">—</option>
+                    <option>Salarié classique</option>
+                    <option>Dirigeant SAS/SA</option>
+                    <option>Gérant SARL</option>
+                    <option>Indépendant</option>
+                  </select>
+                </div>
+                <div>
+                  <label class="text-sm">Gérance SARL</label>
+                  <select id="w-sarl" class="tarea mt-1" style="min-height:unset; padding: .5rem .75rem;">
+                    <option value="">—</option>
+                    <option>Non applicable</option>
+                    <option>Minoritaire/égalitaire</option>
+                    <option>Majoritaire</option>
+                  </select>
+                </div>
+              </div>
+              <button class="btn btn-blue mt-3" onclick="runWizard()">Classifier</button>
+              <div id="w-out" class="ok"></div>
+            </div>
+          </div>
+
+          <div id="cadres" class="panel mt-4">
+            <div class="grid-col">
+              <div class="box"><h4 class="font-bold text-blue-300">Cadres</h4>
+                <ul class="list-disc list-inside text-slate-300 space-y-1 text-sm mt-2">
+                  <li>Connaissances/qualifications + fonctions à forte autonomie/responsabilité.</li>
+                  <li>Période d’essai max 4 mois (renouvelable si accord). Forfait heures/jours possible.</li>
+                  <li>Obligation de cotisation prévoyance retraite (réf. historique 1,50% TA côté employeur).</li>
+                </ul>
+              </div>
+              <div class="box"><h4 class="font-bold text-blue-300">Non-cadres</h4>
+                <ul class="list-disc list-inside text-slate-300 space-y-1 text-sm mt-2">
+                  <li>Employés, techniciens, agents de maîtrise… protections conventionnelles.</li>
+                  <li>Peuvent aussi relever d’un forfait (selon accords).</li>
+                </ul>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 6. Digitalisation de la paie -->
+    <section class="card mt-6">
+      <div class="hdr" onclick="toggle(this)">
+        <div class="flex items-center gap-3"><span class="text-2xl">💾</span><h2 class="text-xl font-semibold text-rose-400">6) Digitalisation : coffre-fort numérique & sécurité</h2></div>
+        <svg class="icon w-6 h-6 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/></svg>
+      </div>
+      <div class="cnt">
+        <div class="pt-4 grid-col">
+          <div class="box border-l-rose-400">
+            <h3 class="font-bold text-rose-300">Définition & utilité</h3>
+            <p class="text-sm">Espace sécurisé pour stocker bulletins, contrats, certificats. Accessible à tout moment, traçabilité des dépôts.</p>
+          </div>
+          <div class="box border-l-rose-400">
+            <h3 class="font-bold text-rose-300">Avantages / Risques / Obligations</h3>
+            <ul class="list-disc list-inside text-slate-300 space-y-1 text-sm mt-2">
+              <li>+ Sécurité, disponibilité, réduction des coûts.</li>
+              <li>− Risques cyber : sauvegardes, mises à jour, MFA nécessaires.</li>
+              <li>RGPD : consentement, droits d’accès, politique de conservation, sécurité des accès.</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 7. Décomposer un bulletin -->
+    <section class="card mt-6">
+        <div class="hdr" onclick="toggle(this)">
+            <div class="flex items-center gap-3"><span class="text-2xl">🧾</span>
+                <h2 class="text-xl font-semibold text-emerald-400">7) Le bulletin : brut, cotisations, net & net social</h2>
+            </div>
+            <svg class="icon w-6 h-6 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
+            </svg>
+        </div>
+        <div class="cnt">
+            <div class="pt-4">
+                <div class="tab active" style="background:var(--vert); border-color:var(--vert)" onclick="showTab(event,'bp-brut')">Salaire brut</div>
+                <div class="tab" onclick="showTab(event,'bp-cotis')">Cotisations sociales</div>
+                <div class="tab" onclick="showTab(event,'bp-net')">Du net au net à payer</div>
+                <div class="tab" onclick="showTab(event,'bp-mns')">Net social (MNS)</div>
+                <div class="tab" onclick="showTab(event,'bp-simu')">Simulateur</div>
+
+                <div id="bp-brut" class="panel active mt-4">
+                    <ul class="list-disc list-inside text-slate-300 space-y-1">
+                        <li>Inclut : salaire de base (fixe) + variables (HS/HC, primes, absences rémunérées…).</li>
+                        <li>Les variables <strong>évoluent chaque mois</strong> (gains/pertes de rémunération).</li>
+                    </ul>
+                </div>
+                <div id="bp-cotis" class="panel mt-4">
+                    <p class="text-sm">Cotisations salariales (retenues) et patronales (charges employeur), bases et taux variables selon règles en vigueur. L’exemple ci-dessous utilise des <strong>ordres de grandeur pédagogiques</strong>.</p>
+                    <ul class="list-disc list-inside text-slate-300 space-y-1 mt-2">
+                        <li>Ordre de grandeur (indicatif) : salariales ≈ 21% du brut ; patronales ≈ 45% du brut.</li>
+                        <li>Les taux et assiettes varient selon la cotisation et les tranches (plafond Sécu, etc.).</li>
+                    </ul>
+                </div>
+                <div id="bp-net" class="panel mt-4">
+                    <ul class="list-disc list-inside text-slate-300 space-y-1">
+                        <li><strong>Net</strong> = Brut − cotisations salariales.</li>
+                        <li><strong>Net avant impôt</strong> = Net ± éléments divers (TR, avantages en nature, acomptes, etc.).</li>
+                        <li><strong>Net imposable</strong> = Net avant impôt + éléments imposables (part CSG/CRDS imposable, part patronale mutuelle imposable…).</li>
+                        <li><strong>Net à payer</strong> = Net avant impôt − prélèvement à la source.</li>
+                    </ul>
+                </div>
+                <div id="bp-mns" class="panel mt-4">
+                    <div class="box border-l-emerald-400">
+                        <h4 class="font-bold text-emerald-300">Montant net social (MNS) — <span class="updated">Mise à jour Septembre 2025</span></h4>
+                        <ul class="list-disc list-inside text-slate-300 space-y-2 mt-2">
+                            <li>Obligatoire sur le bulletin depuis le 01/07/2023 (ajout d’une rubrique dédiée).</li>
+                            <li>Le MNS est le <strong>montant de référence</strong> à déclarer pour les démarches sociales (prime d'activité, RSA). Il est <strong>distinct</strong> du net imposable et du net à payer.</li>
+                            <li><span class="updated">Il s'inscrit dans la réforme de la "solidarité à la source", qui vise à automatiser et simplifier la déclaration des revenus pour les prestations sociales.</span></li>
+                            <li><span class="updated">Depuis début 2024, les allocataires doivent utiliser ce montant pour leurs déclarations trimestrielles. L'évolution pour 2025 est la généralisation de la transmission de ce montant via la DSN pour permettre, à terme, le pré-remplissage des formulaires par les organismes sociaux (CAF, MSA).</span></li>
+                            <li><strong>Définition réglementaire</strong> : Rémunérations brutes - (Total des cotisations et contributions sociales obligatoires à la charge du salarié).</li>
+                            <li class="text-slate-400 text-sm"><em>⚠️ Le calcul précis du MNS dépend des textes en vigueur et du paramétrage de votre logiciel de paie ; se référer aux sources officielles ci‑dessous.</em></li>
+                        </ul>
+                    </div>
+                    <div class="box mt-3">
+                        <h5 class="font-semibold text-emerald-200">Références officielles (vérifiées au 28/09/2025)</h5>
+                        <ul class="list-disc list-inside text-slate-300 space-y-1 mt-2 text-sm">
+                            <li><span class="updated">Projet de loi de financement de la Sécurité sociale pour 2025</span> : Confirme le déploiement progressif de la solidarité à la source.</li>
+                            <li><span class="updated">Décret n° 2023-1378 du 28/12/2023</span> : Précise les modalités de calcul et de déclaration. <a class="underline" href="https://www.legifrance.gouv.fr/jorf/id/JORFTEXT000048730782" target="_blank">Legifrance</a></li>
+                            <li><span class="updated">Arrêté du 31/01/2023</span> (définit la valeur du MNS) <a class="underline" href="https://www.legifrance.gouv.fr/jorf/id/JORFTEXT000047096915" target="_blank">Legifrance</a></li>
+                            <li>BOSS – Dossier « Montant net social ». <a class="underline" href="https://boss.gouv.fr/accueil/bulletin-de-paie/montant-net-social.html" target="_blank">boss.gouv.fr</a></li>
+                            <li>Net‑entreprises (DSN) – bloc <strong>S21.G00.58</strong>, Type <strong>03</strong> <a class="underline" href="https://net-entreprises.custhelp.com/app/answers/detail_dsn/a_id/2983" target="_blank">net-entreprises</a></li>
+                        </ul>
+                    </div>
+                </div>
+                <div id="bp-simu" class="panel mt-4">
+                    <div class="grid md:grid-cols-2 gap-4">
+                        <div class="box">
+                            <h4 class="font-bold text-emerald-300">Estimation (ordres de grandeur)</h4>
+                            <div class="grid gap-3 mt-2">
+                                <label class="text-sm">Salaire brut du mois (€)<input id="s-brut" type="number" class="tarea mt-1" style="min-height:unset; padding: .5rem .75rem;"></label>
+                                <label class="text-sm">Taux impôt à la source (%)<input id="s-pas" type="number" class="tarea mt-1" style="min-height:unset; padding: .5rem .75rem;" placeholder="ex. 5"></label>
+                            </div>
+                            <button class="btn btn-vert mt-3" onclick="simuNet()">Calculer</button>
+                            <div id="s-out" class="ok"></div>
+                            <p class="hint mt-2">⚠️ Illustration pédagogique (≈21% sal., ≈45% pat.). Se référer aux taux réels applicables.</p>
+                        </div>
+                        <div class="box">
+                            <p class="text-sm">Formules utilisées :</p>
+                            <ul class="list-disc list-inside text-slate-300 text-sm mt-1 space-y-1">
+                                <li>Cotisations salariales ≈ Brut × 0,21</li>
+                                <li>Net ≈ Brut − Cotisations salariales</li>
+                                <li>Net avant impôt ≈ Net</li>
+                                <li>Prélèvement à la source ≈ Net imposable × (taux %)</li>
+                                <li>Coût total employeur ≈ Brut + (Brut x 0.45)</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 8. Après l'édition des bulletins -->
+    <section class="card mt-6">
+      <div class="hdr" onclick="toggle(this)">
+        <div class="flex items-center gap-3"><span class="text-2xl">📤</span><h2 class="text-xl font-semibold text-yellow-300">8) Après paie : DSN, paiements & contrôles</h2></div>
+        <svg class="icon w-6 h-6 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/></svg>
+      </div>
+      <div class="cnt">
+        <div class="pt-4 grid-col">
+          <div class="box"><h3 class="font-bold text-yellow-200">Flux standard</h3>
+            <ol class="list-decimal list-inside text-slate-300 space-y-1 text-sm mt-2">
+              <li>Édition des états de charges par organisme.</li>
+              <li>DSN mensuelle (échanges dématérialisés) + télépaiements.</li>
+              <li>Archivage : bulletins, journaux, accusés DSN, preuves de paiement.</li>
+            </ol>
+          </div>
+          <div class="box"><h3 class="font-bold text-yellow-200">Contrôles finaux</h3>
+            <ul class="list-disc list-inside text-slate-300 space-y-1 text-sm mt-2">
+              <li>Cohérence effectifs/présences/absences/HS.</li>
+              <li>Écarts inhabituels par salarié & par rubrique.</li>
+              <li>Revue aléatoire de bulletins + double validation.</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 9. Quiz final -->
+    <section class="card mt-6 mb-10">
+      <div class="hdr" onclick="toggle(this)">
+        <div class="flex items-center gap-3"><span class="text-2xl">🏁</span><h2 class="text-xl font-semibold text-purple-300">9) Quiz de validation</h2></div>
+        <svg class="icon w-6 h-6 text-slate-400 open" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/></svg>
+      </div>
+      <div class="cnt open" style="max-height: fit-content;">
+        <p class="text-slate-300 pt-4">Répondez aux questions. Validation instantanée.</p>
+
+        <div class="q">
+          <p>1) La finalité première de la paie est :</p>
+          <label class="block mt-2"><input type="radio" name="qz1" value="a"> D’améliorer la marque employeur</label>
+          <label class="block mt-1"><input type="radio" name="qz1" value="b"> D’assurer une rémunération exacte, ponctuelle et conforme</label>
+          <div id="qz1-fb" class="ok"></div>
+        </div>
+        <div class="q">
+          <p>2) Dans une organisation « service paie » pur, les tâches sont :</p>
+          <label class="block mt-2"><input type="radio" name="qz2" value="a"> Peu planifiables</label>
+          <label class="block mt-1"><input type="radio" name="qz2" value="b"> Régulières et planifiables</label>
+          <div id="qz2-fb" class="ok"></div>
+        </div>
+        <div class="q">
+          <p>3) L’externalisation vise notamment à :</p>
+          <label class="block mt-2"><input type="radio" name="qz3" value="a"> Diminuer la confidentialité</label>
+          <label class="block mt-1"><input type="radio" name="qz3" value="b"> Sécuriser la production via des spécialistes</label>
+          <div id="qz3-fb" class="ok"></div>
+        </div>
+        <div class="q">
+          <p>4) Les trois éléments cumulatifs du salariat sont :</p>
+          <label class="block mt-2"><input type="radio" name="qz4" value="a"> Travail réel, rémunération, lien de subordination</label>
+          <label class="block mt-1"><input type="radio" name="qz4" value="b"> Travail réel, diplôme, ancienneté</label>
+          <div id="qz4-fb" class="ok"></div>
+        </div>
+        <div class="q">
+          <p>5) Un président de SAS est généralement :</p>
+          <label class="block mt-2"><input type="radio" name="qz5" value="a"> Assimilé salarié, sans assurance chômage par défaut</label>
+          <label class="block mt-1"><input type="radio" name="qz5" value="b"> Travailleur indépendant avec bulletin</label>
+          <div id="qz5-fb" class="ok"></div>
+        </div>
+        <div class="q">
+          <p>6) Ordre de grandeur pédagogique des cotisations :</p>
+          <label class="block mt-2"><input type="radio" name="qz6" value="a"> Salariales ≈ 21% ; Patronales ≈ 45%</label>
+          <label class="block mt-1"><input type="radio" name="qz6" value="b"> Salariales ≈ 45% ; Patronales ≈ 21%</label>
+          <div id="qz6-fb" class="ok"></div>
+        </div>
+        <div class="q">
+          <p>7) Le « net imposable » :</p>
+          <label class="block mt-2"><input type="radio" name="qz7" value="a"> Est toujours égal au net à payer</label>
+          <label class="block mt-1"><input type="radio" name="qz7" value="b"> Sert de base au calcul de l’impôt (peut différer du net à payer)</label>
+          <div id="qz7-fb" class="ok"></div>
+        </div>
+        <div class="q">
+          <p>8) Après édition des bulletins, on réalise :</p>
+          <label class="block mt-2"><input type="radio" name="qz8" value="a"> La DSN et les télépaiements</label>
+          <label class="block mt-1"><input type="radio" name="qz8" value="b"> Un simple archivage papier</label>
+          <div id="qz8-fb" class="ok"></div>
+        </div>
+        <button class="btn btn-blue" onclick="checkFinalQuiz()">Valider mon score</button>
+      </div>
+    </section>
+
+    <footer class="text-center text-slate-500 text-sm">
+      <p>Module pédagogique – B1_M2_002 – © Vous | Conçu pour la montée en compétence sur la gestion de la paie.</p>
+    </footer>
+
+  </div>
+
+<script>
+  // Accordéons
+  function toggle(h){
+    const c=h.nextElementSibling; const i=h.querySelector('.icon');
+    const isOpen = c.classList.contains('open');
+    
+    document.querySelectorAll('.cnt.open').forEach(x => {
+        if (x !== c) {
+            x.style.maxHeight = null;
+            x.classList.remove('open');
+            x.previousElementSibling.querySelector('.icon').classList.remove('open');
+        }
+    });
+
+    if(!isOpen){ 
+        c.classList.add('open');
+        c.style.maxHeight = c.scrollHeight + 'px';
+        i.classList.add('open'); 
+    } else { 
+        c.style.maxHeight = null; 
+        c.classList.remove('open'); 
+        i.classList.remove('open'); 
+    }
+  }
+
+  // Tabs
+  function showTab(e,id){
+    const btn=e.currentTarget; const wrap=btn.closest('.cnt');
+    wrap.querySelectorAll('.panel').forEach(p=>p.classList.remove('active'));
+    wrap.querySelectorAll('.tab').forEach(b=>{b.classList.remove('active'); b.style.background='#111827'; b.style.borderColor='#1f2937'});
+    document.getElementById(id).classList.add('active'); btn.classList.add('active');
+    const map={
+      'pano-buts':'var(--cyan)','pano-ou':'var(--cyan)','pano-roles':'var(--cyan)',
+      'org-paie':'var(--bleu)','org-personnel':'var(--bleu)','org-drh':'var(--bleu)','org-externe':'var(--bleu)',
+      'atelier-missions':'var(--vert)','atelier-livrables':'var(--vert)',
+      'wizard':'var(--bleu)','cadres':'var(--bleu)',
+      'bp-brut':'var(--vert)','bp-cotis':'var(--vert)','bp-net':'var(--vert)','bp-mns':'var(--vert)','bp-simu':'var(--vert)'
+    };
+    const c=map[id]||'var(--bleu)'; btn.style.background=c; btn.style.borderColor=c;
+    const content=btn.closest('.cnt'); if(content.style.maxHeight){ content.style.maxHeight=content.scrollHeight+'px'; }
+  }
+
+  // Ateliers
+  function clearArea(id){ document.getElementById(id).value=''; }
+  function feedback(id,msg,ok){ const d=document.getElementById(id); d.innerHTML=msg; d.className='ok '+(ok?'good':'bad'); }
+  function insertMissions(){
+    document.getElementById('t-missions').value=`Collecte variables (heures, absences, primes)\n→ Contrôle pièces/validations\n→ Calcul bulletins\n→ Contrôle écarts\n→ DSN + télépaiements\n→ OD de paie & reporting`;
+    feedback('fb-missions','Exemple inséré. Ajustez à votre contexte.',true);
+  }
+  function insertLivrables(){
+    document.getElementById('t-livrables').value=`Bulletins signés ou validés\nÉtats de charges par organisme\nFichiers SEPA/échéancier\nJournaux de paie & écritures\nAccusés DSN & preuves de paiement\nDossier de contrôle (check-lists, écarts)`;
+    feedback('fb-livrables','Exemple inséré. Complétez avec vos pièces internes.',true);
+  }
+
+  // Wizard Statut
+  function runWizard(){
+    const sub=document.getElementById('w-sub').value;
+    const st=document.getElementById('w-struct').value;
+    const sarl=document.getElementById('w-sarl').value;
+    let res='Veuillez compléter tous les champs pour obtenir une classification.'; let ok=false;
+    if(sub==='Oui' && st==='Salarié classique'){ res='✅ Salarié → bulletin mensuel, régime général.'; ok=true; }
+    else if(st==='Indépendant'){ res='✅ Indépendant → pas de bulletin ; facturation et régime travailleurs indépendants.'; ok=true; }
+    else if(st==='Dirigeant SAS/SA'){ res='✅ Dirigeant assimilé salarié → bulletin sans assurance chômage par défaut.'; ok=true; }
+    else if(st==='Gérant SARL' && sarl==='Minoritaire/égalitaire'){ res='✅ Gérant SARL minoritaire/égalitaire → assimilé salarié (sans assurance chômage).'; ok=true; }
+    else if(st==='Gérant SARL' && sarl==='Majoritaire'){ res='✅ Gérant SARL majoritaire → travailleur non salarié (pas de bulletin).'; ok=true; }
+    feedback('w-out',res,ok);
+  }
+
+  // Simulateur Net
+  function fmt(n){ if(isNaN(n)) return '-'; return new Intl.NumberFormat('fr-FR',{style:'currency', currency:'EUR'}).format(n); }
+  function simuNet(){
+    const brut=parseFloat(document.getElementById('s-brut').value||0);
+    const pas=parseFloat(document.getElementById('s-pas').value||0);
+    if(!brut && brut!==0){ feedback('s-out','Veuillez renseigner le salaire brut.',false); return; }
+    const sal=brut*0.21; const net=brut-sal; const netImp=net;
+    const imp=netImp*(isNaN(pas)?0:pas/100);
+    const nap=netImp-imp;
+    const pat=brut*0.45;
+    const cout=brut+pat;
+    let outHTML = `<ul class="list-none space-y-1 text-left">
+        <li>Net à payer ≈ <strong class="text-white">${fmt(nap)}</strong></li>
+        <li>Cot. salariales ≈ ${fmt(sal)}</li>
+        <li>Prélèvement source ≈ ${fmt(imp)}</li>
+        <li class="pt-2 border-t border-slate-700 mt-2">Coût employeur total ≈ <strong class="text-white">${fmt(cout)}</strong></li>
+    </ul>`;
+    feedback('s-out', outHTML, true);
+  }
+  
+  // Quiz Final
+  const quizAnswers = { qz1: 'b', qz2: 'b', qz3: 'b', qz4: 'a', qz5: 'a', qz6: 'a', qz7: 'b', qz8: 'a' };
+
+  function checkQuizAnswer(questionName) {
+      const radios = document.getElementsByName(questionName);
+      let selectedValue = null;
+      for (const radio of radios) {
+          if (radio.checked) {
+              selectedValue = radio.value;
+              break;
+          }
+      }
+      
+      const fb = document.getElementById(questionName + '-fb');
+      if (selectedValue) {
+          if (selectedValue === quizAnswers[questionName]) {
+              feedback(fb.id, 'Bonne réponse ! 👍', true);
+              return true;
+          } else {
+              feedback(fb.id, 'Réponse incorrecte. 👎', false);
+              return false;
+          }
+      } else {
+          feedback(fb.id, 'Veuillez sélectionner une réponse.', false);
+          return false;
+      }
+  }
+  
+  function checkFinalQuiz() {
+      let score = 0;
+      for (const qName in quizAnswers) {
+          if (checkQuizAnswer(qName)) {
+              score++;
+          }
+      }
+      // Optional: Display final score
+      // alert(`Votre score est de ${score}/${Object.keys(quizAnswers).length}`);
+  }
+
+  // Auto-open first accordion on load
+  document.addEventListener('DOMContentLoaded', () => {
+    const firstHeader = document.querySelector('.card .hdr');
+    if (firstHeader) {
+        toggle(firstHeader);
+    }
+  });
+
+</script>
+</body>
+</html>
+
